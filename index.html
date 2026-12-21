@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triki Air Mouse</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  background: #10131b;
+  color: #f4f6fb;
+  font-family: system-ui, sans-serif;
+}
+main { max-width: 500px; margin: auto; }
+h1 { letter-spacing: 2px; }
+.card {
+  background: #1b2130;
+  border: 1px solid #30394c;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 16px 0;
+}
+button {
+  background: #4c83ff;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 13px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+input { width: 100%; accent-color: #4c83ff; }
+#stage {
+  height: 220px;
+  background: #101722;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  perspective: 500px;
+}
+#cube {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  left: calc(50% - 45px);
+  top: 65px;
+  background: linear-gradient(135deg,#62a0ff,#7448dc);
+  border: 2px solid #a9c9ff;
+  border-radius: 12px;
+  box-shadow: 0 0 35px #397aff66;
+  transform-style: preserve-3d;
+}
+#cursor {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #55e5b0;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #55e5b0;
+}
+.muted { color: #9daac0; font-size: 13px; }
+.value { color: #65e5b5; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+<h1>TRIKI AIR MOUSE</h1>
+<p class="muted">iPhone motion controller · Prototype 0.1</p>
+
+<div class="card">
+  <h3>Connection</h3>
+  <p id="status" class="muted">Bluetooth integration pending</p>
+  <button id="connect">Connect Triki</button>
+</div>
+
+<div class="card">
+  <h3>3D orientation preview</h3>
+  <div id="stage">
+    <div id="cube"></div>
+  </div>
+  <p class="muted">Orientation preview uses demonstration controls for now.</p>
+</div>
+
+<div class="card">
+  <h3>Cursor sensitivity</h3>
+  <input id="sensitivity" type="range"
+    min="1" max="100" value="50">
+  <p>Speed: <span id="speed" class="value">50</span></p>
+  <h3>Dead zone</h3>
+  <input id="deadzone" type="range"
+    min="0" max="10" value="2">
+  <p>Dead zone: <span id="deadvalue" class="value">2</span></p>
+</div>
+
+<div class="card">
+  <h3>Virtual mouse</h3>
+  <div id="stage" style="height:180px">
+    <div id="cursor" style="left:50%;top:50%"></div>
+  </div>
+  <button id="click">Test click</button>
+  <button id="calibrate">Recenter</button>
+  <p id="clickstatus" class="muted">Waiting for input</p>
+</div>
+</main>
+
+<script>
+const sensitivity = document.getElementById('sensitivity');
+const speed = document.getElementById('speed');
+const deadzone = document.getElementById('deadzone');
+const deadvalue = document.getElementById('deadvalue');
+const cursor = document.getElementById('cursor');
+const cube = document.getElementById('cube');
+
+sensitivity.oninput = () => speed.textContent = sensitivity.value;
+deadzone.oninput = () => deadvalue.textContent = deadzone.value;
+
+let x = 50, y = 50;
+let angle = 0;
+
+document.getElementById('click').onclick = () => {
+  document.getElementById('clickstatus').textContent =
+    'Virtual click registered!';
+};
+
+document.getElementById('calibrate').onclick = () => {
+  x = 50;
+  y = 50;
+  cursor.style.left = x + '%';
+  cursor.style.top = y + '%';
+  document.getElementById('clickstatus').textContent =
+    'Cursor recentered';
+};
+
+document.getElementById('connect').onclick = () => {
+  document.getElementById('status').textContent =
+    'Bluetooth integration is not connected yet.';
+};
+
+function demoMove(dx, dy) {
+  const factor = Number(sensitivity.value) / 100;
+  const dz = Number(deadzone.value);
+  if (Math.abs(dx) > dz) x += dx * factor;
+  if (Math.abs(dy) > dz) y += dy * factor;
+  x = Math.max(0, Math.min(100, x));
+  y = Math.max(0, Math.min(100, y));
+  cursor.style.left = x + '%';
+  cursor.style.top = y + '%';
+}
+
+document.getElementById('stage').addEventListener('pointermove', e => {
+  if (e.buttons) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = (e.movementX || 0) * 0.15;
+    const dy = (e.movementY || 0) * 0.15;
+    demoMove(dx, dy);
+    angle += dx;
+    cube.style.transform =
+      `rotateX(${dy * 4}deg) rotateY(${angle}deg)`;
+  }
+});
+</script>
+</body>
+</html>
