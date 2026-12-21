@@ -149,7 +149,7 @@ $("connect").onclick=async()=>{
           const dt=Math.min((now-lastTime)/1000,.05);
 
           moveCursor(
-            (gy-biasY)*dt,
+            -(gy-biasY)*dt,
             (gx-biasX)*dt
           );
         }
